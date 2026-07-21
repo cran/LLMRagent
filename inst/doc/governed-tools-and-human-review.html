@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Governed tools and human review: letting an agent act, safely</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Governed tools and human review: letting an
+agent act, safely</h1>
+
+
+
+<p>A tool lets an agent act beyond generating text. Often that is the
+point: you want the agent to query a database, call an API, or run a
+calculation. But the same mechanism can delete a row, send a message, or
+spend money, and an agent that decides for itself when to take those
+actions needs explicit limits. This vignette covers three of them:
+declaring what a tool may do, checking what flows in and out, and
+pausing for a human before an irreversible step.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(LLMRagent)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>cfg <span class="ot">&lt;-</span> LLMR<span class="sc">::</span><span class="fu">llm_config</span>(<span class="st">&quot;groq&quot;</span>, <span class="st">&quot;openai/gpt-oss-20b&quot;</span>, <span class="at">temperature =</span> <span class="fl">0.3</span>)</span></code></pre></div>
+<div id="a-governed-tool-declares-its-powers" class="section level2">
+<h2>A governed tool declares its powers</h2>
+<p><code>agent_tool()</code> wraps an ordinary R function and asks you
+to state, up front, what kind of thing it is. A read is not a write; a
+call that reaches the network is not a call that stays local. Declaring
+this gives the later checks a policy to enforce, and it is recorded in
+the study manifest so the tool’s policy is part of the apparatus you
+archive.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>lookup_population <span class="ot">&lt;-</span> <span class="fu">agent_tool</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="cf">function</span>(city) {</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>    pops <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">Chicago =</span> <span class="fl">2.7</span>, <span class="at">Detroit =</span> <span class="fl">0.6</span>, <span class="at">Austin =</span> <span class="fl">1.0</span>)  <span class="co"># millions</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>    pops[[city]] <span class="sc">%||%</span> <span class="cn">NA_real_</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  },</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;lookup_population&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Population of a US city in millions.&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">city =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;string&quot;</span>)),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">required =</span> <span class="st">&quot;city&quot;</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">side_effects =</span> <span class="st">&quot;read&quot;</span>,   <span class="co"># this tool only reads</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">max_calls =</span> <span class="dv">5</span>            <span class="co"># and may run at most five times</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span></code></pre></div>
+<p>The limits are enforced, not advisory. A sixth call is refused and
+the model is told why, rather than executed. A tool that runs too long
+or returns too much can be capped the same way (<code>timeout_s</code>,
+<code>max_bytes</code>). Drop the tool into an agent exactly as you
+would any tool:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>demographer <span class="ot">&lt;-</span> <span class="fu">agent</span>(<span class="st">&quot;Demographer&quot;</span>, cfg, <span class="at">tools =</span> <span class="fu">list</span>(lookup_population),</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                     <span class="at">persona =</span> <span class="st">&quot;Use the lookup tool for any population figure.&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>demographer<span class="sc">$</span><span class="fu">chat</span>(<span class="st">&quot;Which is larger, Chicago or Austin, and by how much?&quot;</span>)</span></code></pre></div>
+</div>
+<div id="guardrails-check-what-flows-in-and-out" class="section level2">
+<h2>Guardrails check what flows in and out</h2>
+<p>A guardrail is a check that runs at a boundary: on the user’s input,
+on the model’s output, or on a tool’s result. It can block (raise an
+error and stop), warn, or simply flag for the record. Every verdict
+becomes an event in the run, so even a flag that does not stop anything
+leaves a trace.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>no_pii <span class="ot">&lt;-</span> <span class="fu">guardrail</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="st">&quot;no_email_in_output&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">check =</span> <span class="cf">function</span>(payload, context) {</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">&quot;[[:alnum:]._]+@[[:alnum:].]+&quot;</span>, payload)) <span class="st">&quot;output contains an email address&quot;</span> <span class="cf">else</span> <span class="cn">TRUE</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  },</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">on_fail =</span> <span class="st">&quot;block&quot;</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">stage =</span> <span class="st">&quot;output&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>careful <span class="ot">&lt;-</span> <span class="fu">agent</span>(<span class="st">&quot;Careful&quot;</span>, cfg, <span class="at">guardrails =</span> <span class="fu">guardrails</span>(no_pii),</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>                 <span class="at">persona =</span> <span class="st">&quot;You answer questions about contacting the registrar.&quot;</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co"># a normal answer passes; an answer that leaks an address is blocked</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="fu">tryCatch</span>(</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  careful<span class="sc">$</span><span class="fu">chat</span>(<span class="st">&quot;Give me a fake example email for the registrar.&quot;</span>),</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="at">llmragent_guardrail_block =</span> <span class="cf">function</span>(e) <span class="st">&quot;blocked: the output guardrail stopped a leak&quot;</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>)</span></code></pre></div>
+<p>Tool-stage guardrails apply the same check to tool results, which
+matters when a tool reaches an outside service you do not control. A
+result that looks like an injection attempt, or carries content it
+should not, can be stopped before the model ever reads it. The payload a
+tool guardrail receives is a list with the tool’s <code>name</code>,
+<code>arguments</code>, and <code>result</code>.</p>
+</div>
+<div id="human-approval-for-the-irreversible" class="section level2">
+<h2>Human approval for the irreversible</h2>
+<p>Some actions should never happen without a person saying yes. Mark
+such a tool <code>requires_approval = TRUE</code>. When the model tries
+to call it, the run does not proceed and does not silently skip the
+call. It raises a typed condition carrying a checkpoint: a complete,
+serializable snapshot of where the agent was.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>send_email <span class="ot">&lt;-</span> <span class="fu">agent_tool</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="cf">function</span>(to, body) <span class="fu">paste0</span>(<span class="st">&quot;SENT to &quot;</span>, to, <span class="st">&quot;: &quot;</span>, body),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;send_email&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Send an email to a recipient.&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">parameters =</span> <span class="fu">list</span>(<span class="at">to =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;string&quot;</span>), <span class="at">body =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;string&quot;</span>)),</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">required =</span> <span class="fu">c</span>(<span class="st">&quot;to&quot;</span>, <span class="st">&quot;body&quot;</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">side_effects =</span> <span class="st">&quot;external&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">requires_approval =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>assistant <span class="ot">&lt;-</span> <span class="fu">agent</span>(<span class="st">&quot;Assistant&quot;</span>, cfg, <span class="at">tools =</span> <span class="fu">list</span>(send_email),</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>                   <span class="at">persona =</span> <span class="st">&quot;You help draft and send short emails.&quot;</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>checkpoint <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  assistant<span class="sc">$</span><span class="fu">chat</span>(<span class="st">&quot;Email j.doe@example.edu to confirm Tuesday&#39;s meeting.&quot;</span>),</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="at">llmragent_pending_approval =</span> <span class="cf">function</span>(e) e<span class="sc">$</span>checkpoint</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>)</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>checkpoint    <span class="co"># shows the pending tool and its arguments</span></span></code></pre></div>
+<p>A reviewer now decides. The checkpoint is an ordinary R object: you
+can save it with <code>saveRDS()</code>, hand it to a colleague, and
+resume tomorrow on another machine. The checkpoint lets a review
+continue across sessions and machines. Approve, reject, or edit the
+arguments, then resume:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>decided <span class="ot">&lt;-</span> <span class="fu">approve_tool_call</span>(checkpoint, <span class="st">&quot;approve&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>result  <span class="ot">&lt;-</span> <span class="fu">resume_run</span>(decided)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>result    <span class="co"># the approved call ran, and the agent continued from where it paused</span></span></code></pre></div>
+<p>Rejecting feeds the model a denial and lets it carry on without the
+action. Editing lets you fix the arguments – correct a recipient, trim a
+message – before the call runs. Either way the decision is recorded as
+an approval event, and because the resumed run keeps the original run
+id, the archive shows one continuous study with a human checkpoint in
+the middle, not two disconnected fragments.</p>
+</div>
+<div id="putting-it-together" class="section level2">
+<h2>Putting it together</h2>
+<p>The three controls combine. A realistic setup declares each tool’s
+powers, guards the boundaries against leaks and injections, and gates
+the few genuinely dangerous tools behind a person. None of it is forced
+on a simple study: an agent with no governed tools, no guardrails, and
+no gates behaves exactly as it did before. They earn their place once an
+agent can affect anything beyond the model call.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
