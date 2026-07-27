@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 #          stream = TRUE)
 
 ## ----tools--------------------------------------------------------------------
-# lookup_gdp <- LLMR::llm_tool(
+# lookup_gdp <- agent_tool(
 #   function(country) {
 #     gdp <- c(chile = 335, uruguay = 81, bolivia = 47)  # USD bn, illustrative
 #     val <- gdp[tolower(country)]
@@ -30,7 +30,10 @@ knitr::opts_chunk$set(
 #   },
 #   name = "lookup_gdp",
 #   description = "Look up a country's GDP in USD billions.",
-#   parameters = list(country = list(type = "string", description = "Country name"))
+#   parameters = list(country = list(type = "string", description = "Country name")),
+#   required = "country",
+#   side_effects = "read",
+#   max_calls = 5L
 # )
 # 
 # analyst <- agent("Analyst", cfg, tools = lookup_gdp,
@@ -82,7 +85,7 @@ knitr::opts_chunk$set(
 #   input = "Our app doubled retention, won three design awards, and users love it."
 # )
 # run$output
-# run$steps      # step, agent, input, output -- the full audit trail
+# run$steps      # step, agent, input, output -- the complete step record
 
 ## ----conversation-------------------------------------------------------------
 # rosa <- agent("Rosa", cfg, persona = "A pragmatic city planner. Concrete and brief.")

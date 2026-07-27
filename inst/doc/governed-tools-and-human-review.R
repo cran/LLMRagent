@@ -69,5 +69,7 @@ knitr::opts_chunk$set(
 ## ----approve------------------------------------------------------------------
 # decided <- approve_tool_call(checkpoint, "approve")
 # result  <- resume_run(decided)
-# result    # the approved call ran, and the agent continued from where it paused
+# result$text       # final reply
+# result$agent      # rebuilt agent with continued accounting
+# result$checkpoint # the decision that was resumed
 

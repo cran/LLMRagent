@@ -12,7 +12,7 @@
 
 
 
-<title>Strong planner, cheap workers: one strong model coordinating many cheap ones</title>
+<title>Fan-out synthesis: one strong model coordinating many cheap ones</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -336,15 +336,15 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<h1 class="title toc-ignore">Strong planner, cheap workers: one strong
-model coordinating many cheap ones</h1>
+<h1 class="title toc-ignore">Fan-out synthesis: one strong model
+coordinating many cheap ones</h1>
 
 
 
 <p>Strong models cost the most on the task where cheap models are
 weakest: broad exploration that then has to be synthesized. Cheap models
 produce many independent drafts but combine them poorly.
-<code>think_harder()</code> uses this division of labor:</p>
+<code>agent_fanout_synthesis()</code> uses this division of labor:</p>
 <ol style="list-style-type: decimal">
 <li><strong>Plan.</strong> The strong model decomposes the problem into
 genuinely different lines of attack (one call).</li>
@@ -355,7 +355,7 @@ imitation.</li>
 against one another, discards what fails scrutiny, and writes the answer
 (one call).</li>
 <li><strong>Verify.</strong> Optionally, the strong model attacks its
-own synthesis as a hostile reviewer; one revision pass runs when it
+own synthesis as a independent verifier; one revision pass runs when it
 finds a substantive flaw (one or two calls).</li>
 </ol>
 <p>Whatever the fan-out width, the strong model is billed for two to
@@ -367,7 +367,7 @@ inspection.</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>strong <span class="ot">&lt;-</span> LLMR<span class="sc">::</span><span class="fu">llm_config</span>(<span class="st">&quot;deepseek&quot;</span>, <span class="st">&quot;deepseek-reasoner&quot;</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>cheap  <span class="ot">&lt;-</span> LLMR<span class="sc">::</span><span class="fu">llm_config</span>(<span class="st">&quot;groq&quot;</span>, <span class="st">&quot;openai/gpt-oss-20b&quot;</span>, <span class="at">temperature =</span> <span class="fl">0.8</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">think_harder</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">agent_fanout_synthesis</span>(</span>
 <span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="st">&quot;A mid-sized university wants to raise its course-evaluation response rate</span></span>
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="st">   from 35% to 70% within two semesters, without making responses mandatory</span></span>
 <span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="st">   and without raffles or payments. Design the most promising intervention</span></span>
@@ -391,11 +391,11 @@ workers. Second, the pattern composes with
 <code>LLMR::llm_log_enable()</code>: turn it on beforehand and the whole
 orchestration, every worker included, is written to one auditable JSONL
 file.</p>
-<p><code>think_harder()</code> is a fixed pipeline: plan, work,
-synthesize, verify. When you want the strong model to decide for itself
-when and whom to consult, build the same arrangement directly with
-<code>agent_as_tool()</code>: give a strong supervisor several cheap
-specialists as tools and let it route the work.</p>
+<p><code>agent_fanout_synthesis()</code> is a fixed pipeline: plan,
+work, synthesize, verify. When you want the strong model to decide for
+itself when and whom to consult, build the same arrangement directly
+with <code>agent_as_tool()</code>: give a strong supervisor several
+cheap specialists as tools and let it route the work.</p>
 
 
 

@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 # strong <- LLMR::llm_config("deepseek", "deepseek-reasoner")
 # cheap  <- LLMR::llm_config("groq", "openai/gpt-oss-20b", temperature = 0.8)
 # 
-# out <- think_harder(
+# out <- agent_fanout_synthesis(
 #   "A mid-sized university wants to raise its course-evaluation response rate
 #    from 35% to 70% within two semesters, without making responses mandatory
 #    and without raffles or payments. Design the most promising intervention

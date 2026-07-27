@@ -372,9 +372,10 @@ archive.</p>
 <span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span></code></pre></div>
 <p>The limits are enforced, not advisory. A sixth call is refused and
 the model is told why, rather than executed. A tool that runs too long
-or returns too much can be capped the same way (<code>timeout_s</code>,
-<code>max_bytes</code>). Drop the tool into an agent exactly as you
-would any tool:</p>
+or returns too much can be capped through <code>timeout_s</code> and
+<code>max_bytes</code>; a timed tool requires <code>callr</code> at
+construction. Drop the tool into an agent exactly as you would any
+tool:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>demographer <span class="ot">&lt;-</span> <span class="fu">agent</span>(<span class="st">&quot;Demographer&quot;</span>, cfg, <span class="at">tools =</span> <span class="fu">list</span>(lookup_population),</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                     <span class="at">persona =</span> <span class="st">&quot;Use the lookup tool for any population figure.&quot;</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>demographer<span class="sc">$</span><span class="fu">chat</span>(<span class="st">&quot;Which is larger, Chicago or Austin, and by how much?&quot;</span>)</span></code></pre></div>
@@ -382,7 +383,7 @@ would any tool:</p>
 <div id="guardrails-check-what-flows-in-and-out" class="section level2">
 <h2>Guardrails check what flows in and out</h2>
 <p>A guardrail is a check that runs at a boundary: on the user’s input,
-on the model’s output, or on a tool’s result. It can block (raise an
+on the model’s output, or before a tool executes. It can block (raise an
 error and stop), warn, or simply flag for the record. Every verdict
 becomes an event in the run, so even a flag that does not stop anything
 leaves a trace.</p>
@@ -403,12 +404,10 @@ leaves a trace.</p>
 <span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  careful<span class="sc">$</span><span class="fu">chat</span>(<span class="st">&quot;Give me a fake example email for the registrar.&quot;</span>),</span>
 <span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="at">llmragent_guardrail_block =</span> <span class="cf">function</span>(e) <span class="st">&quot;blocked: the output guardrail stopped a leak&quot;</span></span>
 <span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>)</span></code></pre></div>
-<p>Tool-stage guardrails apply the same check to tool results, which
-matters when a tool reaches an outside service you do not control. A
-result that looks like an injection attempt, or carries content it
-should not, can be stopped before the model ever reads it. The payload a
-tool guardrail receives is a list with the tool’s <code>name</code>,
-<code>arguments</code>, and <code>result</code>.</p>
+<p>Tool-stage guardrails receive the tool’s <code>name</code> and
+<code>arguments</code> before the function runs. A blocking verdict
+prevents the side effect. The payload also has a <code>result</code>
+field, which is <code>NULL</code> during this pre-execution check.</p>
 </div>
 <div id="human-approval-for-the-irreversible" class="section level2">
 <h2>Human approval for the irreversible</h2>
@@ -442,7 +441,9 @@ continue across sessions and machines. Approve, reject, or edit the
 arguments, then resume:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>decided <span class="ot">&lt;-</span> <span class="fu">approve_tool_call</span>(checkpoint, <span class="st">&quot;approve&quot;</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>result  <span class="ot">&lt;-</span> <span class="fu">resume_run</span>(decided)</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>result    <span class="co"># the approved call ran, and the agent continued from where it paused</span></span></code></pre></div>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>result<span class="sc">$</span>text       <span class="co"># final reply</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>result<span class="sc">$</span>agent      <span class="co"># rebuilt agent with continued accounting</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>result<span class="sc">$</span>checkpoint <span class="co"># the decision that was resumed</span></span></code></pre></div>
 <p>Rejecting feeds the model a denial and lets it carry on without the
 action. Editing lets you fix the arguments – correct a recipient, trim a
 message – before the call runs. Either way the decision is recorded as

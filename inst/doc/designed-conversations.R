@@ -46,7 +46,7 @@ knitr::opts_chunk$set(
 #   topic = "Working under algorithmic management",
 #   n_questions = 3
 # )
-# iv[, c("type", "question")]
+# iv$qa[, c("type", "question")]
 
 ## ----deliberate---------------------------------------------------------------
 # panel <- list(

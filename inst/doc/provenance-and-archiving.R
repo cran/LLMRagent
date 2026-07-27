@@ -33,7 +33,7 @@ knitr::opts_chunk$set(
 
 ## ----manifest-----------------------------------------------------------------
 # m <- agent_manifest(run)
-# m$manifest_hash    # changes iff the design changes
+# m$manifest_hash    # changes when a hashed declared component changes
 
 ## ----archive------------------------------------------------------------------
 # dir <- file.path(tempdir(), "four_day_week_study")

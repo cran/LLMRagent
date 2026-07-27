@@ -398,9 +398,9 @@ time on it.</p>
 <h2>Interview: depth on one respondent</h2>
 <p><code>interview()</code> works through a question list with one
 adaptive probe after each answer (the interviewer decides whether a
-probe is warranted; <code>NONE</code> suppresses it). The return is
-already the frame interview studies analyze: one row per question or
-probe.</p>
+probe is warranted; <code>NONE</code> suppresses it). The return is a
+classed object whose <code>$qa</code> field is the frame interview
+studies analyze, with one row per question or probe.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>iv <span class="ot">&lt;-</span> <span class="fu">interview</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">interviewer =</span> <span class="fu">agent</span>(<span class="st">&quot;Interviewer&quot;</span>, cfg,</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                      <span class="at">persona =</span> <span class="st">&quot;A careful qualitative researcher.&quot;</span>),</span>
@@ -409,7 +409,7 @@ probe.</p>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">topic =</span> <span class="st">&quot;Working under algorithmic management&quot;</span>,</span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">n_questions =</span> <span class="dv">3</span></span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>)</span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>iv[, <span class="fu">c</span>(<span class="st">&quot;type&quot;</span>, <span class="st">&quot;question&quot;</span>)]</span></code></pre></div>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>iv<span class="sc">$</span>qa[, <span class="fu">c</span>(<span class="st">&quot;type&quot;</span>, <span class="st">&quot;question&quot;</span>)]</span></code></pre></div>
 </div>
 <div id="deliberation-talk-then-decide" class="section level2">
 <h2>Deliberation: talk, then decide</h2>
@@ -431,10 +431,11 @@ itself measurable.</p>
 </div>
 <div id="from-transcripts-to-analysis" class="section level2">
 <h2>From transcripts to analysis</h2>
-<p>Every preset returns its transcript as a tidy tibble, so the path to
-analysis is short. Two common moves: score utterances with a model (via
-LLMR’s tidy verbs), and compare across runs with
-[agent_experiment()].</p>
+<p>Each preset exposes its analysis table as a tidy tibble:
+<code>$transcript</code> for the group formats and <code>$qa</code> for
+an interview. <code>as.data.frame()</code> returns that primary table.
+Two common moves are to score utterances with a model through LLMR’s
+tidy verbs and compare runs with [agent_experiment()].</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Who spoke most, and how much?</span></span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>tr <span class="ot">&lt;-</span> fg<span class="sc">$</span>transcript</span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">nchar</span>(text) <span class="sc">~</span> speaker, <span class="at">data =</span> tr, <span class="at">FUN =</span> sum)</span>
